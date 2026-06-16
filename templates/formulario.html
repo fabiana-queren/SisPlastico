@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title> SisPlástico - Formulário</title>
+</head>
+<body style="font-family: Arial; padding: 40px;">
+  <h2> Formulário de Coleta de Dados</h2>
+  <form action="/enviar" method="POST" enctype="multipart/form-data">
+    <label>Data:</label><br>
+    <input type="date" name="data" required><br><br>
+
+    <label>Município:</label><br>
+    <select name="municipio" required>
+      <option value="Serra">Serra</option>
+      <option value="Vitória">Vitória</option>
+      <option value="Vila Velha">Vila Velha</option>
+    </select><br><br>
+
+    <label>Nome da praia:</label><br>
+    <input type="text" name="praia" required><br><br>
+    
+    <label> Ponto de referência:</label><br>
+    <input type="text" name="referencia"><br><br>
+
+    <label>Tipo do plástico:</label><br>
+<select name="tipo" id="tipo_plastico" required onchange="gerarCampos()">
+  <option value="">Selecione</option>
+  <option value="Macroplástico">Macroplástico</option>
+  <option value="Microplástico">Microplástico</option>
+</select><br><br>
+
+<label>Quantidade:</label><br>
+<select name="quantidade" id="quantidade" required onchange="gerarCampos()">
+  <option value="">Selecione</option>
+  <option value="1">1</option>
+  <option value="2">2</option>
+  <option value="3">3</option>
+  <option value="4">4</option>
+  <option value="5">5</option>
+</select><br><br>
+
+<div id="campos_dinamicos"></div>
+
+    <label>Registro fotográfico:</label><br>
+    <input type="file" name="fotos" accept="image/*" multiple><br><br>
+
+    <label> Tipo de ensaio:</label><br>
+    <input type="text" name="ensaio"><br><br>
+    
+    <label>Observações:</label><br>
+    <textarea name="obs" rows="4" cols="40" placeholder="Adicione observações ou informações extras..."></textarea><br><br>
+
+    <button type="submit" style="padding:10px 20px;">Enviar Dados</button>
+  </form>
+
+  <script>
+  function atualizarMorfologia() {
+    const tipo = document.getElementById("tipo_plastico").value;
+    const morfologia = document.getElementById("morfologia");
+
+  // limpa opções anteriores
+    morfologia.innerHTML = "";
+
+    let opcoes = [];
+
+    if (tipo === "Microplástico") {
+    opcoes = ["Esponja", "Fibra", "Filamento", "Filme", "Fragmento","Isopor", "Pellet", "Outra"];
+  } 
+    else if (tipo === "Macroplástico") {
+    opcoes = ["Copo", "Garrafa", "Tampa", "Sacola", "Canudo", "Outro"];
+  }
+
+    if (opcoes.length === 0) {
+      const opt = document.createElement("option");
+      opt.text = "Selecione o tipo de plástico primeiro";
+      opt.value = "";
+      morfologia.add(opt);
+      return;
+  }
+
+  const opcaoPadrao = document.createElement("option");
+  opcaoPadrao.text = "Selecione";
+  opcaoPadrao.value = "";
+  morfologia.add(opcaoPadrao);
+
+  opcoes.forEach(item => {
+    const option = document.createElement("option");
+    option.text = item;
+    option.value = item;
+    morfologia.add(option);
+  });
+}
+</script>
+
+<script>
+function gerarCampos() {
+  const tipo = document.getElementById("tipo_plastico").value;
+  const quantidade = parseInt(document.getElementById("quantidade").value);
+  const container = document.getElementById("campos_dinamicos");
+
+  container.innerHTML = "";
+
+  if (!tipo || !quantidade) {
+    return;
+  }
+
+  for (let i = 1; i <= quantidade; i++) {
+    let html = `<fieldset style="margin-bottom:20px; padding:15px;">
+      <legend>Plástico ${i}</legend>`;
+
+    if (tipo === "Macroplástico") {
+      html += `
+        <label>Morfologia:</label><br>
+        <select name="morfologia[]" required>
+          <option value="">Selecione</option>
+          <option value="Copo">Copo</option>
+          <option value="Garrafa">Garrafa</option>
+          <option value="Tampa">Tampa</option>
+        </select><br><br>
+
+        <label>Cor:</label><br>
+        <input type="text" name="cor[]" required><br><br>
+      `;
+    }
+
+    if (tipo === "Microplástico") {
+      html += `
+        <label>Morfologia:</label><br>
+        <select name="morfologia[]" required>
+          <option value="">Selecione</option>
+          <option value="Esponja">Esponja</option>
+          <option value="Fibra">Fibra</option>
+          <option value="Filamento">Filamento</option>
+        </select><br><br>
+
+        <label>Cor:</label><br>
+        <input type="text" name="cor[]" required><br><br>
+
+        <label>Matriz analisada:</label><br>
+        <select name="matriz[]" onchange="controlarZona(this)" required>
+          <option value="">Selecione</option>
+          <option value="Água">Água</option>
+          <option value="Sedimento">Sedimento</option>
+        </select><br><br>
+
+        <div class="zona-container">
+          <label>Zona analisada:</label><br>
+          <select name="zona[]">
+            <option value="">Selecione</option>
+            <option value="Supralitoral">Supralitoral</option>
+            <option value="Mesolitoral">Mesolitoral</option>
+            <option value="Infralitoral">Infralitoral</option>
+          </select><br><br>
+        </div>
+      `;
+    }
+
+    html += `</fieldset>`;
+    container.innerHTML += html;
+  }
+}
+
+function controlarZona(selectMatriz) {
+  const fieldset = selectMatriz.closest("fieldset");
+  const zonaContainer = fieldset.querySelector(".zona-container");
+  const zonaSelect = zonaContainer.querySelector("select");
+
+  if (selectMatriz.value === "Água") {
+    zonaContainer.style.display = "none";
+    zonaSelect.value = "Não se aplica";
+  } else {
+    zonaContainer.style.display = "block";
+    zonaSelect.value = "";
+  }
+}
+</script>
+
+</body>
+</html>
